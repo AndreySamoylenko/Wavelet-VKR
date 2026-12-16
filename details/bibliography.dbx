@@ -1,0 +1,6 @@
+\ProvidesFile{details/bibliography.dbx}[2025/02/07 add more bibliography fields to respect GOST]
+
+\DeclareDatamodelFields[type=field,datatype=literal]{specialty}
+\DeclareDatamodelFields[type=field,datatype=literal]{defensedate}
+\DeclareDatamodelFields[type=field,datatype=literal]{approvaldate}
+\DeclareDatamodelEntryfields[thesis]{specialty,defensedate,approvaldate}

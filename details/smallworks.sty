@@ -1,0 +1,457 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{details/smallworks}[2026/07/26 V1.1 Андрей Чусов]
+\RequirePackage{expl3}
+
+\ExplSyntaxOn
+\int_zero_new:N \g_fefudoc_sm_version_int
+\keys_define:nn {details/smallworks} {
+	version.int_set:N=\g_fefudoc_sm_version_int
+}
+\IfFormatAtLeastTF {2022/06/01} {
+	\ProcessKeyOptions[details/smallworks]
+}{
+	\RequirePackage{l3keys2e}
+	\ProcessKeysOptions{details/smallworks}
+}
+
+\RequirePackage[russian]{babel}
+\babelprovide[alph=lower, Alph=upper]{russian}
+\RequirePackage{details/bibliography}
+\renewcommand*{\bibfont}{\Large}
+\RequirePackage[paper=a4paper]{geometry}
+\RequirePackage{details/fontsv1}
+\RequirePackage{details/fefudocelements}
+\RequirePackage{details/contractions}
+\RequirePackage{caption}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{tocloft}
+\RequirePackage{etoolbox}
+\RequirePackage[pdfencoding=auto, hidelinks]{hyperref}
+\RequirePackage[numbered, depth=3, openlevel=1]{bookmark}
+
+\let\institute\Institute\let\department\Department
+
+\geometry{
+	paperwidth = 210mm,
+	paperheight = 297mm,
+	left = 3cm,
+	top = 2cm,
+	right = 1cm,
+	bottom = 2cm,
+	footskip = 1cm,
+	mag = 1000,
+	a4paper
+}
+
+\pagestyle{plain}
+\fancyhf{}
+\fancyfoot[R]{\thepage}
+\fancypagestyle{plain}{
+    \renewcommand{\headrulewidth}{\z@}
+    \fancyhf{}
+    \fancyfoot[R]{\thepage}
+}
+
+\hbadness=10000
+
+\captionsetup[figure]
+{
+	name={Рисунок},
+	font={normal},
+	justification={centering},
+	labelsep={endash},
+	labelformat=simple,
+	figurewithin=none
+}
+\captionsetup[table]
+{
+	name={Таблица},
+	font={normal},
+	justification={justified},
+	labelsep={endash},
+	labelformat=simple,
+	figurewithin=none,
+	singlelinecheck=false
+}
+
+\AtBeginDocument{%
+%algorithm2e redefinition in case it is used
+	\if_cs_exist:N \algocf@captiontext
+		\RenewDocumentCommand{\algocf@captiontext}{mm}{
+			Алгоритм~\thealgocf{}~--~\AlCapNameFnt{}#2
+		}
+	\fi:
+	\if_cs_exist:N \DeclareTblrTemplate
+		\SetTblrStyle{caption}{halign=l}
+		\DeclareTblrTemplate{caption-sep}{fefudoc/smallworks}{~--~}
+		\DeclareTblrTemplate{caption}{fefudoc/smallworks}{
+			\rightskip=0pt\spaceskip=0pt\xspaceskip=0pt
+			\normalsize\normalfont
+			\UseTblrTemplate{caption-tag}{default}
+			\UseTblrTemplate{caption-sep}{default}
+			\UseTblrTemplate{caption-text}{default}
+			\par
+		}
+		\DeclareTblrTemplate{middlehead}{fefudoc/smallworks}{
+			\rightskip=0pt\spaceskip=0pt\xspaceskip=0pt
+			\normalsize\normalfont
+			\UseTblrTemplate{caption-tag}{default}
+			\UseTblrTemplate{caption-sep}{default}
+			\UseTblrTemplate{caption-text}{default}
+			\UseTblrTemplate{conthead-pre}{default}
+			\itshape(продолжение)\normalfont
+			\par
+		}
+		\DeclareTblrTemplate{lasthead}{fefudoc/smallworks}{
+			\rightskip=0pt\spaceskip=0pt\xspaceskip=0pt
+			\normalsize\normalfont
+			\UseTblrTemplate{caption-tag}{default}
+			\UseTblrTemplate{caption-sep}{default}
+			\UseTblrTemplate{caption-text}{default}
+			\UseTblrTemplate{conthead-pre}{default}
+			\itshape(окончание)\normalfont\par
+		}
+		\SetTblrTemplate{firstfoot, middlefoot}{empty} {}
+		\SetTblrTemplate{caption, caption-sep, middlehead, lasthead}{fefudoc/smallworks}
+	\fi:
+}
+
+\dim_new:N \l_fefudoc_sm_parindent_dim \dim_set:Nn \l_fefudoc_sm_parindent_dim {1.25cm}
+\skip_new:N \l_fefudoc_sm_parskip_skip \skip_set:Nn \l_fefudoc_sm_parskip_skip {\z@ plus1em minus 0.1em}
+\int_new:N \l_fefudoc_sm_secsec_vpenalty_int \int_set:Nn \l_fefudoc_sm_secsec_vpenalty_int {\@highpenalty}
+
+\AtBeginEnvironment{table}{\Large}
+
+\counterwithout{equation}{section} % undo numbering system provided by phstyle.cls
+%\counterwithin{equation}{chapter}  % implement desired numbering system
+
+\renewcommand\cfttoctitlefont{\normalfont}
+%\renewcommand\cftchapfont{\normalfont}
+%\renewcommand\cftchappagefont{\normalfont}
+\renewcommand\cftsecpagefont{\normalfont}
+\renewcommand\cftsecfont{\normalfont}
+\setlength\cftbeforetoctitleskip{-1em}
+\setlength\cftaftertoctitleskip{-1em}
+\renewcommand\cftparskip{\z@}
+%\renewcommand{\cftchapleader}{\cftdotfill{0}}
+\renewcommand{\cftsecleader}{\cftdotfill{0}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{0}}
+\renewcommand{\cftmarktoc}{}
+\setcounter{tocdepth}{2}
+%\cftsetindents{section}{\z@}{\z@}
+%\cftsetindents{subsection}{\z@}{\z@}
+\addtocontents{toc}{\protect\thispagestyle{empty}}
+
+\def\fps@figure{htbp}
+\def\fps@table{htbp}
+\setcounter{totalnumber}{5}
+\setcounter{topnumber}{5}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\bottomfraction}{.9}
+\renewcommand{\floatpagefraction}{0.8}
+
+\AtBeginDocument{%
+	\renewcommand\contentsname{ОГЛАВЛЕНИЕ}
+	\let\@toc\tableofcontents
+	\renewcommand\tableofcontents{\@toc\thispagestyle{empty}\clearpage}
+}
+
+\pdfstringdefDisableCommands{%
+	\def\XeLaTeX{XeLaTeX}
+}
+
+\cs_new_protected:Nn \fefudoc_sm_remove_trailing_period_inplace:N {
+	\regex_replace_once:nnN {(.*)\.$} {\1} #1
+}
+\bool_new:N \l_fefudoc_sm_aftersection_bool
+\cs_new_protected:Nn \fefudoc_sm_filter_section_name_inplace:N {
+	\regex_replace_all:nnN {"(.*)"}{«\1»} #1
+	\fefudoc_sm_remove_trailing_period_inplace:N #1
+}
+\cs_new_eq:NN \fefudoc_sm_filter_subsection_name_inplace:N \fefudoc_sm_filter_section_name_inplace:N
+\cs_new_protected:Nn \fefudoc_sm_filter_subsubsection_name_inplace:N {
+	\regex_replace_all:nnN {"(.*)"}{«\1»} #1
+	\regex_replace_once:nnN {\ +$}{} #1
+}
+\cs_new_protected:Nn \fefudoc_sm_presection_vspace:n {
+	\ifhmode\par\fi
+	\addvspace{#1}
+	\bool_if:NT \l_fefudoc_sm_aftersection_bool {
+		\penalty\l_fefudoc_sm_secsec_vpenalty_int
+	}
+}
+\cs_new_protected:Nn \fefudoc_sm_postsection_vspace:n {
+	\par
+	\nobreak\@afterheading\global\@nobreaktrue
+	\bool_set_true:N \l_fefudoc_sm_aftersection_bool
+	\everypar{
+		\bool_set_false:N \l_fefudoc_sm_aftersection_bool 
+		\global\@nobreakfalse
+		\everypar{}
+	}
+	\skip_vertical:n {#1}
+}
+\cs_new_protected:Nn \fefudoc_sm_presection: {
+	\fefudoc_sm_presection_vspace:n {2ex plus 1ex minus 1ex}
+	\parindent\z@
+}
+\cs_new_protected:Nn \fefudoc_sm_add_section_title:n {
+	\textbf{#1}
+	\parindent\l_fefudoc_sm_parindent_dim
+}
+\cs_new_protected:Nn \fefudoc_sm_add_numbered_section:n {
+	\refstepcounter{section}
+	\addcontentsline{toc}{section}{\protect{\thesection}\ #1}
+	\fefudoc_sm_add_section_title:n{\hbox_to_wd:nn{1cm}{\protect{\thesection}} #1}
+}
+\cs_generate_variant:Nn \fefudoc_sm_add_numbered_section:n {V}
+\cs_new_protected:Nn \fefudoc_sm_add_unnumbered_section:n {
+	\addcontentsline{toc}{section}{#1}
+	\fefudoc_sm_add_section_title:n {#1}
+}
+\cs_generate_variant:Nn \fefudoc_sm_add_unnumbered_section:n {V}
+\cs_new_protected:Nn \fefudoc_sm_postsection: {
+	\fefudoc_sm_postsection_vspace:n {1ex plus 0.5ex minus 0.5ex}
+}
+\cs_new_protected:Nn \fefudoc_sm_presubsection: {
+	\fefudoc_sm_presection_vspace:n {1ex plus 0.5ex minus 0.5ex}
+	\parindent\z@
+}
+\cs_new_protected:Nn \fefudoc_sm_add_subsection_title:n {
+	\textbf{#1}
+	\parindent\l_fefudoc_sm_parindent_dim
+}
+\cs_new_protected:Nn \fefudoc_sm_add_numbered_subsection:n {
+	\refstepcounter{subsection}
+	\addcontentsline{toc}{subsection}{\protect{\thesubsection}\ #1}
+	\fefudoc_sm_add_subsection_title:n {\protect{\thesubsection}.\ #1}
+}
+\cs_generate_variant:Nn \fefudoc_sm_add_numbered_subsection:n {V}
+\cs_new_protected:Nn \fefudoc_sm_add_unnumbered_subsection:n {
+	\addcontentsline{toc}{subsection}{#1}
+	\fefudoc_sm_add_subsection_title:n {#1}
+}
+\cs_generate_variant:Nn \fefudoc_sm_add_unnumbered_subsection:n {V}
+\cs_new_protected:Nn \fefudoc_sm_postsubsection: {
+	\fefudoc_sm_postsection_vspace:n {1ex plus 0.5ex minus 0.5ex}
+}
+\cs_new_protected:Nn \fefudoc_sm_presubsubsection: {
+	\fefudoc_sm_presection_vspace:n {0.5em plus 0.4em minus 0.4em}
+	\parindent\z@
+}
+\cs_new_protected:Nn \fefudoc_sm_add_subsubsection_title:n {
+	\textbf{\textit{#1}}
+	\parindent\l_fefudoc_sm_parindent_dim
+}
+\cs_new_protected:Nn \fefudoc_sm_add_numbered_subsubsection:n {
+	\refstepcounter{subsubsection}
+	\group_begin:
+	\tl_set:Nn \l_tmpa_tl {#1}
+	\fefudoc_sm_remove_trailing_period_inplace:N \l_tmpa_tl
+	\addcontentsline{toc}{subsubsection}{\protect{\thesubsubsection}\ \l_tmpa_tl}
+	\group_end:
+	\fefudoc_sm_add_subsubsection_title:n {\protect{\thesubsubsection}.\ #1}
+}
+\cs_generate_variant:Nn \fefudoc_sm_add_numbered_subsubsection:n {V}
+\cs_new_protected:Nn \fefudoc_sm_add_unnumbered_subsubsection:n {
+	\group_begin:
+	\tl_set:Nn \l_tmpa_tl {#1}
+	\fefudoc_sm_remove_trailing_period_inplace:N \l_tmpa_tl
+	\addcontentsline{toc}{subsubsection}{\l_tmpa_Tl}
+	\group_end:
+	\fefudoc_sm_add_subsubsection_title:n {#1}
+}
+\cs_generate_variant:Nn \fefudoc_sm_add_unnumbered_subsubsection:n {V}
+\cs_new_protected:Nn \fefudoc_sm_postsubsubsection: {
+	\bool_set_true:N \l_fefudoc_sm_aftersection_bool
+	\everypar{
+		\bool_set_false:N \l_fefudoc_sm_aftersection_bool 
+		\everypar{}
+	}
+}
+
+\let\@stdappendix\appendix
+\RenewDocumentCommand{\appendix}{}{
+	\@stdappendix
+	\cs_set_protected:Nn \fefudoc_sm_presection: {\clearpage\parindent\z@}
+	\cs_set_protected:Nn \fefudoc_sm_add_unnumbered_section:n {
+		\addcontentsline{toc}{section}{Приложение.\ ##1}
+		\fefudoc_sm_add_section_title:n{Приложение.\ ##1}
+	}
+	\cs_set_protected:Nn \fefudoc_sm_add_numbered_section:n {
+		\refstepcounter{section}
+		\addcontentsline{toc}{section}{Приложение\ \protect{\thesection}.\ ##1}
+		\fefudoc_sm_add_section_title:n{Приложение\ \protect{\thesection}.\ ##1}
+	}
+}
+
+%\section[label]{Title}
+\RenewDocumentCommand{\section}{som}{
+	\tl_set:Nn \l_tmpa_tl {#3}
+	\fefudoc_sm_filter_section_name_inplace:N \l_tmpa_tl
+	\fefudoc_sm_presection:
+
+	\IfBooleanTF{#1}{\fefudoc_sm_add_unnumbered_section:V}{\fefudoc_sm_add_numbered_section:V}
+	\l_tmpa_tl
+	\fefudoc_sm_postsection:
+	\IfValueT{#2}{\label{#2}}
+}
+
+%\subsection[label]{Title}
+\RenewDocumentCommand{\subsection}{som}{
+	\tl_set:Nn \l_tmpa_tl {#3}
+	\fefudoc_sm_filter_subsection_name_inplace:N \l_tmpa_tl
+	\fefudoc_sm_presubsection:
+	\IfBooleanTF{#1}{\fefudoc_sm_add_unnumbered_subsection:V}{\fefudoc_sm_add_numbered_subsection:V}
+	\l_tmpa_tl
+	\fefudoc_sm_postsubsection:
+	\IfValueT{#2}{\label{#2}}
+}
+
+%\subsubsection[label]{Title}
+\RenewDocumentCommand{\subsubsection}{som}{
+	\tl_set:Nn \l_tmpa_tl {#3}
+	\fefudoc_sm_filter_subsubsection_name_inplace:N \l_tmpa_tl
+
+	\fefudoc_sm_presubsubsection:
+	\IfBooleanTF {#1} {\fefudoc_sm_add_unnumbered_subsubsection:V}{\fefudoc_sm_add_numbered_subsubsection:V}
+	\l_tmpa_tl
+	\fefudoc_sm_postsubsubsection:
+	\IfValueT{#2}{\label{#2}}
+}
+
+\int_compare:nNnTF \g_fefudoc_sm_version_int < 2 {
+	\def\tiny{\fefudoc_fonts_setsize:nnnnnn{7pt}{9pt}{6.91pt}{9pt}{8.06pt}{9pt}}
+	\def\scriptsize{\fefudoc_fonts_setsize:nnnnnn{8pt}{10pt}{8.06pt}{10pt}{9.21pt}{10pt}}
+	\def\footnotesize{\fefudoc_fonts_setsize:nnnnnn{9pt}{11pt}{9.21pt}{11pt}{10.36pt}{11pt}}
+	\def\small{\fefudoc_fonts_setsize:nnnnnn{12pt}{14pt}{10.36pt}{14pt}{13.813pt}{14pt}}
+	\def\normalsize{\fefudoc_fonts_setsize:nnnnnn{14pt}{16pt}{13.8128pt}{16pt}{16.115pt}{16pt}}
+	\def\large{\fefudoc_fonts_setsize:nnnnnn{17.28pt}{19pt}{16.115pt}{19pt}{19.89pt}{19pt}}
+	\def\Large{\fefudoc_fonts_setsize:nnnnnn{14.4pt}{18pt}{13.8128pt}{16pt}{16.575pt}{18pt}}
+	\def\LARGE{\fefudoc_fonts_setsize:nnnnnn{17.28pt}{22pt}{13.8128pt}{16pt}{19.89pt}{22pt}}
+	\def\huge{\fefudoc_fonts_setsize:nnnnnn{20.74pt}{25pt}{13.8128pt}{16pt}{23.873pt}{25pt}}
+	\def\Huge{\fefudoc_fonts_setsize:nnnnnn{24.88pt}{30pt}{13.8128pt}{16pt}{28.636pt}{30pt}}
+}{
+	\def\tiny{\fefudoc_fonts_setsize:nn{7pt}{9pt}}
+	\def\scriptsize{\fefudoc_fonts_setsize:nn{8pt}{10pt}}
+	\def\footnotesize{\fefudoc_fonts_setsize:nn{9pt}{11pt}}
+	\def\small{\fefudoc_fonts_setsize:nn{12pt}{14pt}}
+	\def\normalsize{\fefudoc_fonts_setsize:nn{14pt}{16pt}}
+	\def\large{\fefudoc_fonts_setsize:nn{17.28pt}{19pt}}
+	\def\Large{\fefudoc_fonts_setsize:nn{14.4pt}{18pt}}
+	\def\LARGE{\fefudoc_fonts_setsize:nn{17.28pt}{22pt}}
+	\def\huge{\fefudoc_fonts_setsize:nn{20.74pt}{25pt}}
+	\def\Huge{\fefudoc_fonts_setsize:nn{24.88pt}{30pt}}
+}
+
+\newcounter{itemlistctr}
+\newcommand{\makenumlabel}[1]{#1.\hfill}
+\newenvironment{itemlist}%
+{%
+	\begin{list}%
+    {\arabic{itemlistctr}}%
+    {\usecounter{itemlistctr}%
+     \setlength{\labelwidth}{1cm}%
+     \setlength{\labelsep}{0cm}%
+     \setlength{\leftmargin}{\z@}%
+     \setlength{\rightmargin}{\z@}%
+     \setlength{\itemindent}{2cm}%
+     \setlength{\itemsep}{\z@}%
+     \setlength{\parsep}{\z@}%
+     \setlength{\parskip}{\l_fefudoc_sm_parskip_skip}%
+     \setlength{\partopsep}{\z@}%
+     \let\makelabel=\makenumlabel%
+    }%
+}%
+{\end{list}}
+
+\DeclareNameAlias{author}{family-given}
+\DeclareSourcemap{
+	\maps[datatype=bibtex]{
+		\map[overwrite]
+		{
+			\step[fieldsource=author, match=\regexp{^[А-Яа-я].+}, final]
+			\step[fieldset=presort, fieldvalue=1, append]
+		}
+		\map[overwrite]
+		{
+			\step[notfield=author, final]
+			\step[fieldsource=title, match=\regexp{^[А-Яа-я].+}, final]
+			\step[fieldset=presort, fieldvalue=1, append]
+		}
+		\map[overwrite]
+		{
+			\step[fieldsource=author, match=\regexp{^[A-Za-z].+}, final]
+			\step[fieldset=presort, fieldvalue=2, append]
+		}
+		\map[overwrite]
+		{
+			\step[notfield=author, final]
+			\step[fieldsource=title, match=\regexp{^[A-Za-z].+}, final]
+			\step[fieldset=presort, fieldvalue=2, append]
+		}
+	}
+}
+\defbibenvironment{bibliography}{\begin{itemlist}}{\end{itemlist}}{\item}%
+\renewbibmacro*{url}{\printfield[url]{urlraw}}
+
+\RequirePackage{details/decode_specialty}
+
+%<specialty code var> <group>
+\cs_new_protected:Nn \__fefudoc_sw_ensure_specialty_code:NnF {
+	\str_if_empty:NT #1 {
+		\tl_set:Nn \l_tmpa_tl {#2}
+		\regex_replace_once:nnNTF {^[А-Я]\d*\-(\d{2,2})\s*\.\s*(\d{2,2})\s*\.\s*(\d{2,2})\D.*$} {\1\.\2\.\3} \l_tmpa_tl {\str_set:NV #1 \l_tmpa_tl} {#3}
+	}
+}
+\cs_generate_variant:Nn \__fefudoc_sw_ensure_specialty_code:NnF {NVF}
+
+%<program type var> <specialty code>
+\cs_new_protected:Nn \__fefudoc_sw_ensure_program_type:NnF {
+	\str_if_empty:NT #1 {
+		\fefudoc_is_bachelor_code:nTF {#2} {
+			\str_set:Nn #1 {b}
+		}{\fefudoc_is_master_code:nTF {#2} {
+			\str_set:Nn #1 {m}
+		}{\fefudoc_is_specialist_code:nTF {#2} {
+			\str_set:Nn #1 {s}
+		}{#3}}}
+	}
+}
+\cs_generate_variant:Nn \__fefudoc_sw_ensure_program_type:NnF {NVF}
+
+%<specialty description var>  <specialty code> <program type>
+\cs_new_protected:Nn \__fefudoc_sw_ensure_specialty_description:NnnF {
+	\str_if_empty:NT #1 {
+		\str_case:nnF {#3} {
+			{b} {\str_set:Ne #1 {\fefudoc_decode_bachelor:n {#2}}}
+			{m} {\str_set:Ne #1 {\fefudoc_decode_master:n {#2}}}
+			{s} {\str_set:Ne #1 {\fefudoc_decode_specialist:n {#2}}}
+		}
+		{#4}
+	}
+}
+\cs_generate_variant:Nn \__fefudoc_sw_ensure_specialty_description:NnnF {NVVF}
+
+%<degree> <rank> <employment>
+\cs_new_protected:Nn \fefudoc_sw_make_short_titles:nnn
+{
+	\seq_clear:N \l_tmpa_seq
+	\tl_set:Nn \l_tmpa_tl {#3}
+	\tl_if_empty:NF \l_tmpa_tl {\seq_put_right:Ne \l_tmpa_seq {\fefudoc_abbreviate_employment:e {\l_tmpa_tl}}}
+	\tl_set:Nn \l_tmpa_tl {#1}
+	\tl_if_empty:NF \l_tmpa_tl {\seq_put_right:Ne \l_tmpa_seq {\fefudoc_abbreviate_degree_short:e {\l_tmpa_tl}}}
+	\tl_set:Nn \l_tmpa_tl {#2}
+	\tl_if_empty:NF \l_tmpa_tl {\seq_put_right:Ne \l_tmpa_seq {\fefudoc_abbreviate_rank_short:e {\l_tmpa_tl}}}
+	\seq_use:Nn \l_tmpa_seq {,~}
+}
+\cs_generate_variant:Nn \fefudoc_sw_make_short_titles:nnn {VVV, eee}
+
+\AtBeginDocument{%
+	\parindent\l_fefudoc_sm_parindent_dim
+	\parskip\l_fefudoc_sm_parskip_skip
+}
+
+\ExplSyntaxOff

@@ -1,0 +1,81 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{details/fontsv1}[2026/06/25 V0.1 Андрей Чусов]
+\ExplSyntaxOn
+
+\char_set_catcode_space:n {`\ }
+\msg_new:nnnn {details/fontsv1} {msg_no_serif_font} {Не найден подходящий шрифт с засечками.} {В системе должен быть установлен один из следующих шрифтов (в порядке приоритета): #1.}
+\msg_new:nnnn {details/fontsv1} {msg_no_mono_font} {Не найден подходящий моноширинный шрифт.} {В системе должен быть установлен один из следующих шрифтов (в порядке приоритета): #1.}
+\msg_new:nnnn {details/fontsv1} {msg_no_sans_font} {Не найден подходящий шрифт без засечек.} {В системе должен быть установлен один из следующих шрифтов (в порядке приоритета): #1.}
+\char_set_catcode_ignore:n {`\ }
+
+\RequirePackage{fontspec}
+
+\tl_clear_new:N \__fefudoc_fonts_found_font_tl
+\cs_new_protected:Nn \__fefudoc_fonts_setfirstfont:Nn {
+	\seq_set_split:Nnn \l_tmpa_seq ; {#2}
+	\seq_map_inline:Nn \l_tmpa_seq {
+		\seq_set_split:Nnn \l_tmpb_seq , {##1}
+		\seq_pop:NN \l_tmpb_seq \__fefudoc_fonts_found_font_tl
+		\group_begin:
+			\fontspec_font_if_exist:nF {\__fefudoc_fonts_found_font_tl} {
+				\tl_gclear:N \__fefudoc_fonts_found_font_tl
+			}
+		\group_end:
+		\tl_if_empty:NF \__fefudoc_fonts_found_font_tl {
+			#1 {\__fefudoc_fonts_found_font_tl}[\seq_use:Nn \l_tmpb_seq ,]
+			\seq_map_break:
+		}
+	}
+	\tl_if_empty:NT \__fefudoc_fonts_found_font_tl {
+		\seq_set_split:Nnn \l_tmpa_seq ; {#2}
+		\seq_clear:N \l_tmpb_seq
+		\seq_map_inline:Nn \l_tmpa_seq {
+			\group_begin:
+				\seq_set_split:Nnn \l_tmpb_seq , {##1}
+				\seq_get_left:NN \l_tmpb_seq \l_tmpa_tl
+				\tl_gset_eq:NN \l_tmpa_tl \l_tmpa_tl
+			\group_end:
+			\seq_put_right:NV \l_tmpb_seq \l_tmpa_tl
+		}
+		\exp_args:Nnee \msg_error:nne {details/fontsv1} {
+			\str_case_e:nn {\tl_to_str:n {#1}} {
+				{\setmainfont} {msg_no_serif_font}
+				{\setmonofont} {msg_no_mono_font}
+				{\setsansfont} {msg_no_sans_font}
+			}
+		}{\seq_use:Nnnn \l_tmpb_seq {,} {,} {~или~}}
+	}
+}
+
+\__fefudoc_fonts_setfirstfont:Nn \setmainfont {Times~New~Roman; Liberation~Serif; Times; Tinos}
+\__fefudoc_fonts_setfirstfont:Nn \setmonofont {Liberation~Mono, Scale=0.86876; Courier~New, Scale=0.86876; Courier, Scale=0.868914; Cousine, Scale=0.86876; Consolas, Scale=0.948229; Hack, Scale=0.865941}
+\__fefudoc_fonts_setfirstfont:Nn \setsansfont {Arial, Scale=0.868758; Liberation~Sans, Scale=0.868758; Helvetica, Scale=0.863618; Arimo, Scale=0.868758; FreeSans, Scale=1.029754; TeX~Gyre~Heros, Scale=0.86328}
+
+\let\rmfamily@old\rmfamily\let\ttfamily@old\ttfamily\let\sffamily@old\sffamily
+\cs_new_protected:Nn \fefudoc_fonts_setsize:nnnnnn {
+	\RenewDocumentCommand{\rmfamily}{} {
+		\rmfamily@old\fontsize{#1}{#2}\selectfont
+	}
+	\RenewDocumentCommand{\ttfamily}{}{
+		\ttfamily@old\fontsize{#3}{#4}\selectfont
+	}
+	\RenewDocumentCommand{\sffamily}{}{
+		\sffamily@old\fontsize{#5}{#6}\selectfont
+	}
+	\str_if_eq:eeTF {\f@family} {\rmdefault} {
+		\fontsize{#1}{#2}\selectfont
+	}{\str_if_eq:eeTF {\f@family} {\ttdefault} {
+		\fontsize{#3}{#4}\selectfont
+	}{\str_if_eq:eeT {\f@family} {\sfdefault} {
+		\fontsize{#5}{#6}\selectfont
+	}}}
+}
+\cs_new_protected:Nn \fefudoc_fonts_setsize:nnnn {
+	\fefudoc_fonts_setsize:nnnnnn{#1}{#2}{#3}{#4}{#1}{#2}
+}
+\cs_new_protected:Nn \fefudoc_fonts_setsize:nn {
+	\fontsize{#1}{#2}\selectfont
+}
+
+\ExplSyntaxOff
+
